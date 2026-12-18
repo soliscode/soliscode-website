@@ -1,0 +1,21 @@
+---
+import Footer from '@soliscode/webkit/components/Footer.astro';
+import { projects } from '../data/projects';
+
+const columns = [
+  { title: 'Projects', links: projects.map((p) => ({ label: p.name, href: p.href })) },
+  {
+    title: 'SolisCode',
+    links: [
+      { label: 'Philosophy', href: '/#philosophy' },
+      { label: 'About', href: '/#about' },
+      { label: 'Contact', href: '/#contact' },
+    ],
+  },
+  { title: 'Open source', links: [{ label: 'GitHub', href: 'https://github.com/soliscode' }] },
+];
+---
+<Footer
+  columns={columns}
+  tagline="Useful open-source software, built with AI and held to a high bar."
+/>

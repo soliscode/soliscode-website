@@ -1,0 +1,16 @@
+---
+import Header from '@soliscode/webkit/components/Header.astro';
+import Button from '@soliscode/webkit/components/Button.astro';
+
+const GITHUB = 'https://github.com/soliscode';
+
+const links = [
+  { label: 'Philosophy', href: '/#philosophy' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'About', href: '/#about' },
+  { label: 'Contact', href: '/#contact' },
+];
+---
+<Header links={links}>
+  <Button slot="actions" size="sm" href={GITHUB}>GitHub</Button>
+</Header>

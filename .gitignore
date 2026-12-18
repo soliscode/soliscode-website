@@ -1,0 +1,14 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars*
+
+# logs and system files
+npm-debug.log*
+.DS_Store
