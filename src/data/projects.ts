@@ -13,7 +13,7 @@ export interface Project {
   href: string;
   summary: string;
   tags: ProjectTag[];
-  /** Optional icon, imported from src/assets. */
+  /** Optional icon, imported from src/assets. Without one, the card shows the kit's generic code icon. */
   icon?: ImageMetadata;
 }
 
@@ -30,6 +30,17 @@ export const projects: Project[] = [
       { label: 'Open source · MIT', tone: 'neutral' },
     ],
     icon: sunbeamIcon,
+  },
+  {
+    name: 'SolisCode Test',
+    href: '/test',
+    summary:
+      "A Java library for JUnit 6 tests: ready-made test suites for the JDK's interfaces, the assertions JUnit lacks, and support for testing thread safety.",
+    tags: [
+      { label: 'Java library', tone: 'brand' },
+      { label: 'Maven Central', tone: 'code' },
+      { label: 'Open source · Apache-2.0', tone: 'neutral' },
+    ],
   },
   // Example for a Java library:
   // {

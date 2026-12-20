@@ -86,8 +86,10 @@ const gates = [
     >
       {projects.map((project) => (
         <FeatureCard title={project.name} href={project.href}>
-          {project.icon && (
+          {project.icon ? (
             <img slot="icon" src={project.icon.src} alt="" width="24" height="24" />
+          ) : (
+            <Icon slot="icon" name="code" />
           )}
           {project.summary}
           <Fragment slot="meta">
