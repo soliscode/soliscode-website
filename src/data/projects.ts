@@ -42,6 +42,17 @@ export const projects: Project[] = [
       { label: 'Open source · Apache-2.0', tone: 'neutral' },
     ],
   },
+  {
+    name: 'SolisCode Common',
+    href: '/soliscode-common',
+    summary:
+      "Two Java libraries with the collections the JDK doesn't have: sorted lists, series, maps keyed by int, typed maps, identity sets and views, with the small building blocks they share.",
+    tags: [
+      { label: 'Java library', tone: 'brand' },
+      { label: 'Maven Central', tone: 'code' },
+      { label: 'Open source · Apache-2.0', tone: 'neutral' },
+    ],
+  },
   // Example for a Java library:
   // {
   //   name: 'Library name',
