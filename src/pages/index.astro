@@ -74,6 +74,9 @@ const gates = [
           </li>
         ))}
       </ol>
+      <div class="gates-more">
+        <Button variant="secondary" arrow href="/quality">See every check and tool</Button>
+      </div>
     </Section>
 
     <Section
@@ -156,6 +159,7 @@ const gates = [
   }
   .gate-arrow { color: var(--color-text-secondary); }
   .gate--final .gate-name { border-color: var(--color-success); color: var(--color-success-text); }
+  .gates-more { margin-top: var(--space-8); }
 
   .about {
     display: grid;
