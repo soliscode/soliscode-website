@@ -139,29 +139,29 @@ const whenTone = { Release: 'brand', Nightly: 'brand', 'On request': 'neutral' }
             <h3 class="matrix__title" id={`${matrix.id}-title`}>{matrix.title}</h3>
             <p class="matrix__intro">{matrix.intro}</p>
             <div class="table-scroll" role="region" aria-labelledby={`${matrix.id}-title`} tabindex="0">
-              <table class="qtable">
-                <thead>
-                  <tr>
-                    <th scope="col" class="qtable__check">Check</th>
+              <table class="qtable" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader" class="qtable__check">Check</th>
                     {columns.map((col) => (
-                      <th scope="col">
+                      <th scope="col" role="columnheader">
                         {col.label}
                         <span class="qtable__coldetail">{col.detail}</span>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {matrix.checks.map((check) => (
-                    <tr>
-                      <th scope="row" class="qtable__check">
+                    <tr role="row">
+                      <th scope="row" role="rowheader" class="qtable__check">
                         <span class="check__name">{check.name}</span>
                         <span class="check__catches">{check.catches}</span>
                       </th>
                       {columns.map((col) => {
                         const tools = check[col.key];
                         return (
-                          <td>
+                          <td role="cell" data-label={col.label} class:list={{ 'is-empty': !tools || tools.length === 0 }}>
                             {tools && tools.length > 0 ? (
                               <ul class="tools">
                                 {tools.map((tool) => (
@@ -204,20 +204,20 @@ const whenTone = { Release: 'brand', Nightly: 'brand', 'On request': 'neutral' }
             apply in every stack.
           </p>
           <div class="table-scroll" role="region" aria-labelledby="guardrails-title" tabindex="0">
-            <table class="qtable qtable--guardrails">
-              <thead>
-                <tr>
-                  <th scope="col" class="qtable__check">Guardrail</th>
-                  <th scope="col">How it works</th>
-                  <th scope="col">Tools</th>
+            <table class="qtable qtable--guardrails" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader" class="qtable__check">Guardrail</th>
+                  <th scope="col" role="columnheader">How it works</th>
+                  <th scope="col" role="columnheader">Tools</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {guardrails.map((g) => (
-                  <tr>
-                    <th scope="row" class="qtable__check"><span class="check__name">{g.name}</span></th>
-                    <td class="guard__how">{g.how}</td>
-                    <td><span class="tool__name">{g.tools}</span></td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader" class="qtable__check"><span class="check__name">{g.name}</span></th>
+                    <td role="cell" data-label="How it works" class="guard__how">{g.how}</td>
+                    <td role="cell" data-label="Tools"><span class="tool__name">{g.tools}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -361,6 +361,8 @@ const whenTone = { Release: 'brand', Nightly: 'brand', 'On request': 'neutral' }
   }
 
   .table-scroll {
+    /* Positioned, so the cells' visually hidden labels stay inside the scroll box. */
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -408,6 +410,39 @@ const whenTone = { Release: 'brand', Nightly: 'brand', 'On request': 'neutral' }
   .tool__note { color: var(--color-text-secondary); }
   .tool__repos { color: var(--color-link); }
   .none { color: var(--color-border-strong); }
+
+  /* Narrow screens: each row becomes a card, each cell labelled with its column. */
+  @media (max-width: 720px) {
+    .table-scroll { overflow-x: visible; border: 0; background: none; }
+    .qtable, .qtable tbody, .qtable tr, .qtable th, .qtable td { display: block; width: auto; }
+    .qtable { min-width: 0; }
+    .qtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .qtable tbody { display: grid; gap: var(--space-3); }
+    .qtable tbody tr {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      overflow: hidden;
+    }
+    .qtable th, .qtable td { padding: var(--space-3) var(--space-4); }
+    .qtable tbody tr > *,
+    .qtable tbody tr:last-child > * { border-bottom: 0; }
+    .qtable tbody tr > * + * { border-top: 1px solid var(--color-border); }
+    .qtable td + td, .qtable th + td { border-left: 0; }
+    .qtable__check, .qtable--guardrails .qtable__check { width: auto; }
+    .qtable td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+    .qtable td.is-empty { display: none; }
+  }
   .guard__how { color: var(--color-text-secondary); }
 
   /* Project list */
