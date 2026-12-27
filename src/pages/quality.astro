@@ -1,0 +1,491 @@
+---
+import BaseLayout from '@soliscode/webkit/layouts/BaseLayout.astro';
+import Hero from '@soliscode/webkit/components/Hero.astro';
+import Section from '@soliscode/webkit/components/Section.astro';
+import FeatureCard from '@soliscode/webkit/components/FeatureCard.astro';
+import Button from '@soliscode/webkit/components/Button.astro';
+import Icon from '@soliscode/webkit/components/Icon.astro';
+import Tag from '@soliscode/webkit/components/Tag.astro';
+import Stat from '@soliscode/webkit/components/Stat.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { matrices, guardrails, stages, repos, type Repo, type Tool } from '../data/quality';
+
+const GITHUB = 'https://github.com/soliscode';
+
+const repoLabels: Record<Repo, string> = {
+  parent: 'Parent',
+  test: 'Test',
+  common: 'Common',
+  quant: 'Quant',
+  market: 'Market',
+  simulator: 'Simulator',
+  webui: 'WebUI',
+  sunbeam: 'Sunbeam',
+  webkit: 'Webkit',
+  website: 'Website',
+};
+
+const columns = [
+  { key: 'java', label: 'Java', detail: 'Maven' },
+  { key: 'typescript', label: 'TypeScript', detail: 'Node, React, VS Code' },
+  { key: 'other', label: 'Cross-stack and other', detail: 'Protobuf, HTML, Markdown, Python, shell' },
+] as const;
+
+const checkCount = matrices.reduce((n, m) => n + m.checks.length, 0);
+const toolNames = new Set(
+  matrices.flatMap((m) =>
+    m.checks.flatMap((c) => [...(c.java ?? []), ...(c.typescript ?? []), ...(c.other ?? [])].map((t: Tool) => t.name)),
+  ),
+);
+
+const whenTone = { Release: 'brand', Nightly: 'brand', 'On request': 'neutral' } as const;
+---
+<BaseLayout
+  title="Quality"
+  description="How SolisCode holds AI-written code to a high bar: comprehensive quality gates built from conventional, deterministic tools."
+>
+  <SiteHeader current="/quality" />
+
+  <main id="main">
+    <Hero
+      eyebrow="Quality"
+      title="AI writes the code. Conventional tools decide whether it ships."
+      lead="Every SolisCode project is built with AI agents, and every change has to clear the same kind of gates a careful team would put in front of its own code: compilers, linters, static analysis, tests at every scale, coverage floors, dependency and licence checks. The gates are deterministic, they run on every change, and the agents cannot switch them off."
+    >
+      <Fragment slot="actions">
+        <Button size="lg" arrow href="#matrices">See every check</Button>
+        <Button size="lg" variant="secondary" href={GITHUB}>Read the build files</Button>
+      </Fragment>
+    </Hero>
+
+    <Section
+      id="approach"
+      tone="surface"
+      eyebrow="The approach"
+      title="Speed from AI, confidence from the gates."
+      intro="An agent can write a lot of code quickly, and it can be confidently wrong. We don't ask it to be careful; we make carelessness fail the build."
+      columns={4}
+    >
+      <FeatureCard title="Proven tools, not opinions">
+        <Icon slot="icon" name="check" />
+        The gates are the established tools of each ecosystem: javac, Error Prone, Checkstyle, JUnit and JaCoCo; tsc, ESLint, Prettier and Playwright. They give the same answer every time.
+      </FeatureCard>
+      <FeatureCard title="Locked on">
+        <Icon slot="icon" name="alert" />
+        Skip switches are fixed in the shared build, a guard fails any project that weakens a gate, and an agent must ask a person before it uses a skip flag.
+      </FeatureCard>
+      <FeatureCard title="The gates are tested too">
+        <Icon slot="icon" name="code" />
+        The shared gates come with test builds that each contain a deliberate problem the gate must catch. If a gate quietly stops working, its tests fail.
+      </FeatureCard>
+      <FeatureCard title="Evidence, not claims">
+        <Icon slot="icon" name="info" />
+        A green build is recorded against the exact source tree. The release scripts refuse to publish anything without that record.
+      </FeatureCard>
+    </Section>
+
+    <section class="sc-section stats-section" aria-label="The gates in numbers">
+      <div class="sc-container sc-grid sc-grid--4">
+        <Stat value={String(Object.keys(repos).length)} label="repositories under the gates" detail="Java and TypeScript" />
+        <Stat value={String(checkCount)} label="kinds of check" detail="in the matrices below" />
+        <Stat value={String(toolNames.size)} label="tools and test suites" detail="each named below" />
+        <Stat value="86" label="builds that must fail" detail="one per way a Java gate can find a problem" />
+      </div>
+    </section>
+
+    <Section
+      id="stages"
+      eyebrow="Where the gates run"
+      title="The same gates at every step, from the first edit to the release."
+      intro="The gates run where the agent works, so it gets a precise error the moment it makes one, not a review comment days later. The slowest tests are saved for the steps that need them."
+    >
+      <ol class="stages">
+        {stages.map((stage, i) => (
+          <li class="stage">
+            <p class="stage__step">Step {i + 1}</p>
+            <h3 class="stage__name">{stage.name}</h3>
+            <p class="stage__detail">{stage.detail}</p>
+            <dl class="stage__cmds">
+              <div><dt>Java</dt><dd><code>{stage.java}</code></dd></div>
+              <div><dt>TypeScript</dt><dd><code>{stage.typescript}</code></dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </Section>
+
+    <section class="sc-section sc-section--surface" id="matrices" aria-labelledby="matrices-title">
+      <div class="sc-container">
+        <div class="sc-section__head">
+          <p class="sc-eyebrow">The quality matrices</p>
+          <h2 class="sc-section__title" id="matrices-title">Every check, and the tool that runs it.</h2>
+          <p class="sc-section__intro">
+            Each row is a kind of check; each column is a stack. A tool with no project names under it
+            runs in every SolisCode project in that stack. A tag marks a tool that doesn't block every merge.
+          </p>
+        </div>
+
+        <nav class="jump" aria-label="Matrices on this page">
+          <ul>
+            {matrices.map((m) => <li><a href={`#${m.id}`}>{m.title}</a></li>)}
+            <li><a href="#guardrails">Agent guardrails</a></li>
+            <li><a href="#projects">Projects</a></li>
+          </ul>
+        </nav>
+
+        {matrices.map((matrix) => (
+          <section class="matrix" id={matrix.id} aria-labelledby={`${matrix.id}-title`}>
+            <h3 class="matrix__title" id={`${matrix.id}-title`}>{matrix.title}</h3>
+            <p class="matrix__intro">{matrix.intro}</p>
+            <div class="table-scroll" role="region" aria-labelledby={`${matrix.id}-title`} tabindex="0">
+              <table class="qtable" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader" class="qtable__check">Check</th>
+                    {columns.map((col) => (
+                      <th scope="col" role="columnheader">
+                        {col.label}
+                        <span class="qtable__coldetail">{col.detail}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  {matrix.checks.map((check) => (
+                    <tr role="row">
+                      <th scope="row" role="rowheader" class="qtable__check">
+                        <span class="check__name">{check.name}</span>
+                        <span class="check__catches">{check.catches}</span>
+                      </th>
+                      {columns.map((col) => {
+                        const tools = check[col.key];
+                        return (
+                          <td role="cell" data-label={col.label} class:list={{ 'is-empty': !tools || tools.length === 0 }}>
+                            {tools && tools.length > 0 ? (
+                              <ul class="tools">
+                                {tools.map((tool) => (
+                                  <li class="tool">
+                                    <span class="tool__head">
+                                      <span class="tool__name">{tool.name}</span>
+                                      {tool.when && <Tag tone={whenTone[tool.when]}>{tool.when}</Tag>}
+                                    </span>
+                                    {tool.note && <span class="tool__note">{tool.note}</span>}
+                                    {tool.repos && (
+                                      <span class="tool__repos">
+                                        <span class="sc-visually-hidden">Used in: </span>
+                                        {tool.repos.map((r) => repoLabels[r]).join(' · ')}
+                                      </span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <>
+                                <span class="none" aria-hidden="true">—</span>
+                                <span class="sc-visually-hidden">None</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))}
+
+        <section class="matrix" id="guardrails" aria-labelledby="guardrails-title">
+          <h3 class="matrix__title" id="guardrails-title">Agent and process guardrails</h3>
+          <p class="matrix__intro">
+            The gates above check the code. These check the agents, so the gates stay meaningful. They
+            apply in every stack.
+          </p>
+          <div class="table-scroll" role="region" aria-labelledby="guardrails-title" tabindex="0">
+            <table class="qtable qtable--guardrails" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader" class="qtable__check">Guardrail</th>
+                  <th scope="col" role="columnheader">How it works</th>
+                  <th scope="col" role="columnheader">Tools</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {guardrails.map((g) => (
+                  <tr role="row">
+                    <th scope="row" role="rowheader" class="qtable__check"><span class="check__name">{g.name}</span></th>
+                    <td role="cell" data-label="How it works" class="guard__how">{g.how}</td>
+                    <td role="cell" data-label="Tools"><span class="tool__name">{g.tools}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="matrix" id="projects" aria-labelledby="projects-title">
+          <h3 class="matrix__title" id="projects-title">The projects named in the matrices</h3>
+          <dl class="repo-list">
+            {(Object.keys(repos) as Repo[]).map((key) => (
+              <div class="repo">
+                <dt>
+                  <span class="tool__name">{repoLabels[key]}</span>
+                  <a class="repo__link" href={`${GITHUB}/${repos[key].slug}`}>{repos[key].slug}</a>
+                </dt>
+                <dd>
+                  <Tag tone="code">{repos[key].stack}</Tag>
+                  <span class="repo__summary">{repos[key].summary}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="sc-section contact-section" aria-labelledby="contact-title">
+      <div class="sc-container">
+        <div class="contact">
+          <div class="contact__text">
+            <h2 id="contact-title">See a gate we should add?</h2>
+            <p>Every build file is public. Open an issue on the project's repository and tell us what it would catch.</p>
+          </div>
+          <Button size="lg" arrow href={GITHUB}>Go to GitHub</Button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .stats-section { padding-top: var(--space-12); padding-bottom: 0; }
+
+  /* Where the gates run */
+  .stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: var(--space-4);
+  }
+  .stage {
+    position: relative;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .stage:last-child { border-color: var(--color-success); }
+  .stage__step {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .stage__name {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .stage__detail { margin: var(--space-2) 0 0; font-size: 15px; line-height: 24px; color: var(--color-text-secondary); }
+  .stage__cmds { margin: var(--space-4) 0 0; display: grid; gap: var(--space-2); }
+  .stage__cmds div { display: grid; gap: 2px; }
+  .stage__cmds dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--color-text-secondary); }
+  .stage__cmds dd { margin: 0; }
+  .stage__cmds code,
+  .tool__repos {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .stage__cmds code {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--code-bg);
+    color: var(--code-text);
+    word-break: break-word;
+  }
+
+  /* Jump links */
+  .jump ul {
+    list-style: none;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .jump a {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--color-link);
+    text-decoration: none;
+  }
+  .jump a:hover { border-color: var(--color-link); }
+
+  /* Matrices */
+  .matrix { scroll-margin-top: 88px; }
+  .matrix + .matrix { margin-top: var(--space-16); }
+  .matrix__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+    color: var(--color-heading-strong);
+  }
+  .matrix__intro {
+    margin: var(--space-2) 0 var(--space-6);
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--color-text-secondary);
+  }
+
+  .table-scroll {
+    /* Positioned, so the cells' visually hidden labels stay inside the scroll box. */
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+  }
+  .table-scroll:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+  .qtable {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .qtable th,
+  .qtable td {
+    padding: var(--space-4);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .qtable td + td,
+  .qtable th + td,
+  .qtable thead th + th { border-left: 1px solid var(--color-border); }
+  .qtable tbody tr:last-child > * { border-bottom: 0; }
+  .qtable thead th {
+    background: var(--color-surface);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .qtable__coldetail { display: block; font-weight: 400; font-size: 12px; color: var(--color-text-secondary); }
+  .qtable__check { width: 22%; }
+  .qtable--guardrails .qtable__check { width: 24%; }
+  .qtable--guardrails th:last-child { width: 24%; }
+  .qtable tbody th { font-weight: 400; background: var(--color-surface); }
+
+  .check__name { display: block; font-weight: 700; color: var(--color-text-primary); }
+  .check__catches { display: block; margin-top: 2px; font-size: 13px; color: var(--color-text-secondary); }
+
+  .tools { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .tool { display: grid; gap: 2px; }
+  .tool__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .tool__name { font-weight: 600; color: var(--color-text-primary); }
+  .tool__note { color: var(--color-text-secondary); }
+  .tool__repos { color: var(--color-link); }
+  .none { color: var(--color-border-strong); }
+
+  /* Narrow screens: each row becomes a card, each cell labelled with its column. */
+  @media (max-width: 720px) {
+    .table-scroll { overflow-x: visible; border: 0; background: none; }
+    .qtable, .qtable tbody, .qtable tr, .qtable th, .qtable td { display: block; width: auto; }
+    .qtable { min-width: 0; }
+    .qtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .qtable tbody { display: grid; gap: var(--space-3); }
+    .qtable tbody tr {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      overflow: hidden;
+    }
+    .qtable th, .qtable td { padding: var(--space-3) var(--space-4); }
+    .qtable tbody tr > *,
+    .qtable tbody tr:last-child > * { border-bottom: 0; }
+    .qtable tbody tr > * + * { border-top: 1px solid var(--color-border); }
+    .qtable td + td, .qtable th + td { border-left: 0; }
+    .qtable__check, .qtable--guardrails .qtable__check { width: auto; }
+    .qtable td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+    .qtable td.is-empty { display: none; }
+  }
+  .guard__how { color: var(--color-text-secondary); }
+
+  /* Project list */
+  .repo-list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-4);
+  }
+  .repo {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+  }
+  .repo dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+  .repo__link { font-family: var(--font-mono); font-size: 12px; color: var(--color-link); }
+  .repo dd { margin: var(--space-2) 0 0; display: grid; gap: var(--space-2); justify-items: start; }
+  .repo__summary { font-size: 14px; line-height: 22px; color: var(--color-text-secondary); }
+
+  /* Closing call to action, as on the homepage */
+  .contact-section { padding-top: var(--space-16); }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    border-radius: var(--radius-lg);
+    background: var(--code-bg);
+    color: var(--code-text);
+  }
+  .contact__text { max-width: 640px; }
+  .contact h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.01em;
+    color: var(--code-text);
+  }
+  .contact p { margin: var(--space-3) 0 0; font-size: 18px; line-height: 30px; color: var(--code-text-muted); }
+  @media (max-width: 640px) { .contact { padding: var(--space-8); } }
+</style>
