@@ -12,12 +12,22 @@ import HeroArt from '../components/HeroArt.astro';
 import { projects } from '../data/projects';
 
 const GITHUB = 'https://github.com/soliscode';
+// Sunbeam's release gates, in order: `npm run release` plus mutation testing (soliscode/sunbeam#332).
 const gates = [
-  'Type check',
-  'Lint and format',
-  'Unit and integration tests',
+  'Secret scan',
+  'Format and type check',
+  'Lint',
+  'Architecture check',
+  'Dead code check',
+  'Markdown and spelling',
+  'Vulnerability scan',
+  'Unit tests',
+  'Integration tests',
+  'Coverage floor',
+  'Mutation testing',
   'Package check',
   'Smoke test in a clean install',
+  'Package and SBOM',
 ];
 ---
 <BaseLayout
